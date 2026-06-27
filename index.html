@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FunFusion AI — Entertainment Recommendation Hub</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icon Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app-container">
+      
+      <!-- Left Sidebar: Chat Interface -->
+      <aside class="chat-sidebar">
+        <div class="chat-header">
+          <div class="chat-brand">
+            <span class="brand-glow"></span>
+            <h1>FunFusion AI</h1>
+          </div>
+          <div class="bot-status">
+            <span class="status-dot pulsing"></span>
+            <span class="status-text">Online & Ready</span>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <!-- Messages will be injected here -->
+          <div class="message bot-message fade-in">
+            <div class="message-avatar">🤖</div>
+            <div class="message-content">
+              <p>Hey there! I'm <strong>FunFusion AI</strong>, your personal recommendation assistant. 🍿</p>
+              <p>I help you discover movies, series, anime, music, or video games based on your mood. What's the plan for today?</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="chat-input-container">
+          <!-- Suggestion pills -->
+          <div class="suggestion-pills">
+            <button class="pill-btn" data-category="movie"><i data-lucide="film"></i> Movies</button>
+            <button class="pill-btn" data-category="tv"><i data-lucide="tv"></i> Shows</button>
+            <button class="pill-btn" data-category="anime"><i data-lucide="sparkles"></i> Anime</button>
+            <button class="pill-btn" data-category="music"><i data-lucide="music"></i> Music</button>
+            <button class="pill-btn" data-category="games"><i data-lucide="gamepad-2"></i> Games</button>
+          </div>
+          
+          <form class="chat-form" id="chat-form">
+            <input 
+              type="text" 
+              id="chat-input" 
+              placeholder="Ask for something 'cozy', 'dark', 'twisty'..." 
+              autocomplete="off"
+              required 
+            />
+            <button type="submit" class="send-btn" title="Send message">
+              <i data-lucide="send"></i>
+            </button>
+            <button type="button" class="reset-btn" id="btn-reset" title="Reset chat">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Main Dashboard Panel -->
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div class="header-welcome">
+            <h2>Spotlight Discovery</h2>
+            <p>Real-time entertainment curation matching your conversational vibe</p>
+          </div>
+          <div class="header-actions">
+            <button class="settings-trigger-btn" id="btn-settings-open" title="API Settings">
+              <i data-lucide="settings"></i> API Settings
+            </button>
+          </div>
+        </header>
+
+        <!-- Mood Board (Quick Filters) -->
+        <section class="mood-board-section">
+          <h3>Vibe Selection</h3>
+          <div class="mood-cards-container">
+            <button class="mood-card" data-mood="cozy" style="--card-glow: #eab308;">
+              <span class="mood-emoji">☕</span>
+              <span class="mood-label">Cozy & Warm</span>
+            </button>
+            <button class="mood-card" data-mood="dark" style="--card-glow: #a855f7;">
+              <span class="mood-emoji">🌑</span>
+              <span class="mood-label">Dark & Mystical</span>
+            </button>
+            <button class="mood-card" data-mood="mind-bending" style="--card-glow: #06b6d4;">
+              <span class="mood-emoji">🌀</span>
+              <span class="mood-label">Mind-Bending</span>
+            </button>
+            <button class="mood-card" data-mood="action-packed" style="--card-glow: #ef4444;">
+              <span class="mood-emoji">⚡</span>
+              <span class="mood-label">Action-Packed</span>
+            </button>
+            <button class="mood-card" data-mood="feel-good" style="--card-glow: #10b981;">
+              <span class="mood-emoji">🎉</span>
+              <span class="mood-label">Feel Good</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Recommendation Spotlight Grid -->
+        <section class="recommendations-section">
+          <div class="section-title-bar">
+            <h3>Recommended For You</h3>
+            <span class="results-count" id="results-count">5 Curated Matches</span>
+          </div>
+
+          <!-- Empty State -->
+          <div class="grid-empty-state" id="grid-empty-state">
+            <div class="empty-icon"><i data-lucide="sparkle"></i></div>
+            <h4>Let's Find Your Next Vibe</h4>
+            <p>Tell the FunFusion AI assistant what you are looking for in the chat or select a vibe card above.</p>
+          </div>
+
+          <!-- Recommendation Cards Grid -->
+          <div class="recommendations-grid hidden" id="recommendations-grid">
+            <!-- Recommendation cards will be dynamically injected here -->
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <!-- API Settings Modal -->
+    <div class="modal-overlay hidden" id="settings-modal">
+      <div class="modal-content glassmorphism">
+        <div class="modal-header">
+          <h3><i data-lucide="key-round"></i> External API Keys</h3>
+          <button class="modal-close-btn" id="btn-settings-close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-intro">Supply your API keys to get real-time content recommendations. If left empty, the application seamlessly utilizes our curated mock database.</p>
+          
+          <form id="settings-form">
+            <div class="form-group">
+              <label for="tmdb-key">TMDB API Key (Movies & TV Shows)</label>
+              <input type="password" id="tmdb-key" placeholder="Enter TMDB v3 API Key" autocomplete="off" />
+              <span class="help-text">Obtain from the TMDB account settings dashboard.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="rawg-key">RAWG API Key (Games)</label>
+              <input type="password" id="rawg-key" placeholder="Enter RAWG API Key" autocomplete="off" />
+              <span class="help-text">Obtain from rawg.io/apikeys.</span>
+            </div>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="spotify-id">Spotify Client ID</label>
+                <input type="password" id="spotify-id" placeholder="Spotify Client ID" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="spotify-secret">Spotify Client Secret</label>
+                <input type="password" id="spotify-secret" placeholder="Spotify Client Secret" autocomplete="off" />
+              </div>
+            </div>
+            <span class="help-text block">Spotify keys are required for the Client Credentials flow to search music.</span>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" id="btn-settings-clear">Clear All Keys</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay hidden" id="detail-modal">
+      <div class="detail-modal-content glassmorphism">
+        <button class="modal-close-btn detail-close" id="btn-detail-close"><i data-lucide="x"></i></button>
+        
+        <div class="detail-hero" id="detail-hero">
+          <div class="detail-hero-overlay"></div>
+          <div class="detail-badge" id="detail-category-badge">Category</div>
+        </div>
+
+        <div class="detail-info-container">
+          <div class="detail-poster-wrapper">
+            <img src="" id="detail-poster" alt="Poster art" />
+          </div>
+
+          <div class="detail-text-content">
+            <div class="detail-title-row">
+              <h2 id="detail-title">Media Title</h2>
+              <span class="detail-rating-badge" id="detail-rating"><i data-lucide="star"></i> 8.5</span>
+            </div>
+
+            <div class="detail-year-genre" id="detail-year-genre">2024 • Action, Sci-Fi</div>
+
+            <div class="detail-tags" id="detail-tags">
+              <!-- Meta tags like platforms, duration, studio -->
+            </div>
+
+            <p class="detail-description" id="detail-description">
+              Full description goes here...
+            </p>
+
+            <div class="detail-action-buttons">
+              <a href="" target="_blank" class="btn btn-primary" id="btn-detail-external">
+                <i data-lucide="external-link"></i> View Details Online
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
